@@ -1,0 +1,77 @@
+import math, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from wadishield.hydrology import scs_runoff_fixed, scs_runoff_modified, wadi_memory_index
+from wadishield.features import build_features, FEATURE_NAMES, vector
+from wadishield.policy import bayes_threshold, decide, calibrate_delta
+from wadishield.report import render_sheet, audit_hash
+
+def test_scs_fixed_zero_below_abstraction():
+    assert scs_runoff_fixed(0) == 0.0
+    assert scs_runoff_fixed(5, cn=75) == 0.0  # Ia ~16.9mm
+
+def test_scs_fixed_monotone_and_bounded():
+    vals = [scs_runoff_fixed(p) for p in (20, 40, 80, 160)]
+    assert vals == sorted(vals) and all(v < p for v, p in zip(vals, (20,40,80,160)))
+
+def test_modified_runoff_wet_basin_runs_off_more():
+    dry = scs_runoff_modified(30, wmi=0.0)
+    wet = scs_runoff_modified(30, wmi=60.0)
+    assert wet > dry * 3  # pre-wetted ephemeral channel: the core adaptation
+
+def test_wmi_recent_rain_counts_more():
+    recent = wadi_memory_index([0]*13 + [20])
+    old = wadi_memory_index([20] + [0]*13)
+    assert recent > old > 0
+
+def test_wmi_evaporation_shortens_memory():
+    cool = wadi_memory_index([20] + [0]*13, [1.0]*14)
+    hot = wadi_memory_index([20] + [0]*13, [9.0]*14)
+    assert cool > hot
+
+def test_features_complete_and_finite():
+    f = build_features([0,0,5,12,30], [5]*5, 220, 250.0, 0.15)
+    assert set(f) == set(FEATURE_NAMES)
+    assert all(math.isfinite(v) for v in vector(f))
+    assert f["rain_3d"] == 47.0
+
+def test_bayes_threshold_asymmetric():
+    assert abs(bayes_threshold(1, 50) - 1/51) < 1e-12
+    assert bayes_threshold(1, 1) == 0.5
+
+def test_decide_watch_on_bound_close_on_point():
+    d = decide(0.005, delta=0.03, cost_false_closure=1, cost_missed_flood=50)
+    assert d["tier"] == "WATCH" and d["close"] is False and abs(d["safety_bound"] - 0.035) < 1e-12
+    assert decide(0.05, delta=0.03, cost_missed_flood=50)["tier"] == "CLOSE"
+
+def test_decide_open_when_bound_low():
+    assert decide(0.001, delta=0.005)["tier"] == "OPEN"
+
+def test_calibrate_delta_meets_alpha():
+    probs = [i/100 for i in range(100)]
+    labels = [1 if i >= 80 else 0 for i in range(100)]
+    delta = calibrate_delta(probs, labels, alpha=0.10, threshold=0.5)
+    caught = sum(1 for p, y in zip(probs, labels) if y and p + delta >= 0.5)
+    assert caught >= 18  # >=90% of 20 danger days
+    assert calibrate_delta(probs, labels, alpha=0.0, threshold=0.5) >= delta
+
+def test_sheet_arabic_and_verdict():
+    res = {"probability": 0.4, "safety_bound": 0.45, "features": {"rain_3d": 47.0},
+           "model_version": "0.1.0", "trained_basins": 20}
+    dec = {"close": True, "tier": "CLOSE", "threshold": 0.0476, "cost_ratio": 20.0}
+    html = render_sheet(res, dec, "Test <crossing>")
+    assert "أغلقوا المعبر" in html and "CLOSE" in html
+    assert "<crossing>" not in html  # escaped
+
+def test_audit_hash_stable():
+    assert audit_hash({"a": 1}) == audit_hash({"a": 1})
+    assert audit_hash({"a": 1}) != audit_hash({"a": 2})
+
+def test_model_artifact_if_present():
+    path = os.path.join(os.path.dirname(__file__), "..", "src", "wadishield", "data", "model.json")
+    if not os.path.exists(path):
+        return
+    from wadishield.model import assess
+    dry = assess([0]*21, [6]*21, 220, 250.0, 0.15)
+    storm = assess([0]*14 + [8, 15, 22, 30, 18, 25, 40], [5]*21, 220, 250.0, 0.15)
+    assert 0 <= dry["probability"] < storm["probability"] <= 1
+    assert storm["safety_bound"] >= storm["probability"]
