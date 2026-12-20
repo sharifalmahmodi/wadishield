@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "wadishield"
+version = "0.1.0"
+description = "Flash-flood danger nowcast and crossing-closure decision gate for arid basins: rain-only ML, leave-one-basin-out proof on real gauges, asymmetric-cost closure policy, Arabic RTL sheet."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Sharif Ahmed Mohammed Musaed AL-MAHMODI"}]
+keywords = ["flash-flood","early-warning","hydrology","wadi","conformal","decision","arid","arabic"]
+[project.scripts]
+wadishield = "wadishield.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+wadishield = ["data/*.json"]

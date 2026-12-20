@@ -1,0 +1,13 @@
+name: WadiShield crossing gate
+description: Fail a workflow when a wadi crossing assessment says CLOSE.
+inputs:
+  rain: {description: "Daily rain mm oldest..newest comma-separated", required: true}
+  area-km2: {description: "Basin area km2", default: "250"}
+  aridity: {description: "Precip/PET ratio", default: "0.15"}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        pip install "${{ github.action_path }}"
+        wadishield assess --rain "${{ inputs.rain }}" --area-km2 "${{ inputs.area-km2 }}" --aridity "${{ inputs.aridity }}" --fail-on-close

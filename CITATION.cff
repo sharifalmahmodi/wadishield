@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+title: "WadiShield: flash-flood danger nowcast and crossing-closure decision gate for arid basins"
+authors:
+  - family-names: "AL-MAHMODI"
+    given-names: "Sharif Ahmed Mohammed Musaed"
+version: 0.1.0
+date-released: 2026-12-20
+license: MIT
