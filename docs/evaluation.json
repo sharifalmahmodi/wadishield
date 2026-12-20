@@ -1,0 +1,390 @@
+{
+  "basins": 24,
+  "rows": 182602,
+  "danger_rate": 0.004,
+  "spec_threshold_cfs_per_km2": 0.46848983672224265,
+  "basin_list": [
+    {
+      "site": "09482000",
+      "name": "SANTA CRUZ RIVER AT CONTINENTAL, AZ",
+      "state": "AZ",
+      "area_km2": 4356.4,
+      "aridity": 0.14
+    },
+    {
+      "site": "09447800",
+      "name": "BONITA CREEK NEAR MORENCI, AZ.",
+      "state": "AZ",
+      "area_km2": 782.2,
+      "aridity": 0.152
+    },
+    {
+      "site": "09471380",
+      "name": "UPPER BABOCOMARI RIVER NEAR HUACHUCA CITY, AZ",
+      "state": "AZ",
+      "area_km2": 408.4,
+      "aridity": 0.177
+    },
+    {
+      "site": "09473000",
+      "name": "ARAVAIPA CREEK NEAR MAMMOTH, AZ.",
+      "state": "AZ",
+      "area_km2": 1390.8,
+      "aridity": 0.191
+    },
+    {
+      "site": "09513780",
+      "name": "NEW RIVER NEAR ROCK SPRINGS, AZ.",
+      "state": "AZ",
+      "area_km2": 176.9,
+      "aridity": 0.174
+    },
+    {
+      "site": "09504500",
+      "name": "OAK CREEK NEAR CORNVILLE, AZ",
+      "state": "AZ",
+      "area_km2": 919.4,
+      "aridity": 0.214
+    },
+    {
+      "site": "09505350",
+      "name": "DRY BEAVER CREEK NEAR RIMROCK, AZ",
+      "state": "AZ",
+      "area_km2": 367.8,
+      "aridity": 0.222
+    },
+    {
+      "site": "08408500",
+      "name": "DELAWARE RIVER NR RED BLUFF, NM",
+      "state": "NM",
+      "area_km2": 1784.5,
+      "aridity": 0.106
+    },
+    {
+      "site": "09367500",
+      "name": "LA PLATA RIVER NEAR FARMINGTON, NM",
+      "state": "NM",
+      "area_km2": 1510.0,
+      "aridity": 0.151
+    },
+    {
+      "site": "07208500",
+      "name": "RAYADO CREEK NEAR CIMARRON, NM",
+      "state": "NM",
+      "area_km2": 168.3,
+      "aridity": 0.363
+    },
+    {
+      "site": "08380500",
+      "name": "GALLINAS CREEK NEAR MONTEZUMA, NM",
+      "state": "NM",
+      "area_km2": 217.6,
+      "aridity": 0.406
+    },
+    {
+      "site": "08267500",
+      "name": "RIO HONDO NEAR VALDEZ, NM",
+      "state": "NM",
+      "area_km2": 93.8,
+      "aridity": 0.341
+    },
+    {
+      "site": "09419665",
+      "name": "SLOAN CHANNEL AT CHARLESTON BLVD NR LAS VEGAS, NV",
+      "state": "NV",
+      "area_km2": 373.0,
+      "aridity": 0.062
+    },
+    {
+      "site": "094196781",
+      "name": "FLAMINGO WASH AT NELLIS BLVD NR LAS VEGAS, NV",
+      "state": "NV",
+      "area_km2": 556.8,
+      "aridity": 0.062
+    },
+    {
+      "site": "10324500",
+      "name": "ROCK CK NR BATTLE MOUNTAIN, NV",
+      "state": "NV",
+      "area_km2": 2237.1,
+      "aridity": 0.228
+    },
+    {
+      "site": "10352500",
+      "name": "MCDERMITT CK NR MCDERMITT, NV",
+      "state": "NV",
+      "area_km2": 582.7,
+      "aridity": 0.221
+    },
+    {
+      "site": "10321950",
+      "name": "MAGGIE CK AT MAGGIE CR CYN NR CARLIN, NV",
+      "state": "NV",
+      "area_km2": 865.1,
+      "aridity": 0.256
+    },
+    {
+      "site": "10297500",
+      "name": "W WALKER RV AT HOYE BRG NR WELLINGTON, NV",
+      "state": "NV",
+      "area_km2": 1287.2,
+      "aridity": 0.305
+    },
+    {
+      "site": "10316500",
+      "name": "LAMOILLE CK NR LAMOILLE, NV",
+      "state": "NV",
+      "area_km2": 64.5,
+      "aridity": 0.336
+    },
+    {
+      "site": "10189000",
+      "name": "EAST FORK SEVIER RIVER NEAR KINGSTON, UT",
+      "state": "UT",
+      "area_km2": 3126.1,
+      "aridity": 0.257
+    },
+    {
+      "site": "09409100",
+      "name": "SANTA CLARA RIVER ABV BAKER RES, NR CENTRAL, UT",
+      "state": "UT",
+      "area_km2": 300.4,
+      "aridity": 0.233
+    },
+    {
+      "site": "09288000",
+      "name": "CURRANT CREEK NEAR FRUITLAND, UT",
+      "state": "UT",
+      "area_km2": 362.6,
+      "aridity": 0.368
+    },
+    {
+      "site": "09277500",
+      "name": "DUCHESNE RIVER NEAR TABIONA, UT",
+      "state": "UT",
+      "area_km2": 914.3,
+      "aridity": 0.233
+    },
+    {
+      "site": "10215900",
+      "name": "MANTI CREEK BLW DUGWAY CREEK, NR MANTI, UT",
+      "state": "UT",
+      "area_km2": 68.4,
+      "aridity": 0.367
+    }
+  ],
+  "lobo": {
+    "wadishield": {
+      "auc": 0.9486,
+      "ap": 0.121,
+      "brier": 0.00377,
+      "logloss": 0.0176
+    },
+    "logistic": {
+      "auc": 0.9429,
+      "ap": 0.1053,
+      "brier": 0.00385,
+      "logloss": 0.0193
+    },
+    "climatology": {
+      "auc": 0.5,
+      "ap": 0.0086,
+      "brier": 0.00401,
+      "logloss": 0.0262
+    },
+    "rain_3d_score": {
+      "auc": 0.8833,
+      "ap": 0.056
+    },
+    "scs_fixed_score": {
+      "auc": 0.6208,
+      "ap": 0.0687
+    },
+    "scs_modified_score": {
+      "auc": 0.6672,
+      "ap": 0.0834
+    },
+    "gauge_persistence": {
+      "auc": 0.9919,
+      "ap": 0.1416
+    },
+    "ablation_no_wmi": {
+      "auc": 0.9474,
+      "ap": 0.1168,
+      "brier": 0.00376,
+      "logloss": 0.0176
+    },
+    "ablation_no_basin_season": {
+      "auc": 0.9114,
+      "ap": 0.0741,
+      "brier": 0.00385,
+      "logloss": 0.0197
+    },
+    "per_basin_auc": [
+      0.956,
+      0.929,
+      0.943,
+      0.959,
+      0.985,
+      0.96,
+      0.953,
+      0.903,
+      0.88,
+      0.972,
+      0.964,
+      NaN,
+      0.975,
+      0.931,
+      0.856,
+      0.855,
+      0.899,
+      NaN,
+      NaN,
+      0.877,
+      0.965,
+      0.774,
+      NaN,
+      0.382
+    ],
+    "median_per_basin_auc": 0.9368
+  },
+  "acc_policy": [
+    {
+      "delta": 0.0388,
+      "acc": {
+        "missed": 101,
+        "false_closures": 4977,
+        "caught": 285,
+        "missed_rate": 0.2616580310880829,
+        "closure_rate": 0.05766448954543462,
+        "cost_per_1000_days": 109.88252312278087
+      },
+      "no_delta": {
+        "missed": 225,
+        "false_closures": 905,
+        "caught": 161,
+        "missed_rate": 0.582901554404145,
+        "closure_rate": 0.011681935738394775,
+        "cost_per_1000_days": 133.20255994389163
+      },
+      "symmetric_0p5": {
+        "missed": 382,
+        "false_closures": 11,
+        "caught": 4,
+        "missed_rate": 0.9896373056994818,
+        "closure_rate": 0.00016437995879542365,
+        "cost_per_1000_days": 209.43102616928942
+      },
+      "rain_rule_25mm": {
+        "missed": 298,
+        "false_closures": 1384,
+        "caught": 88,
+        "missed_rate": 0.772020725388601,
+        "closure_rate": 0.01613115328979091,
+        "cost_per_1000_days": 178.45088326831194
+      },
+      "always_open": {
+        "missed": 386,
+        "false_closures": 0,
+        "caught": 0,
+        "missed_rate": 1.0,
+        "closure_rate": 0.0,
+        "cost_per_1000_days": 211.5022136501118
+      }
+    },
+    {
+      "delta": 0.041,
+      "acc": {
+        "missed": 58,
+        "false_closures": 6146,
+        "caught": 291,
+        "missed_rate": 0.166189111747851,
+        "closure_rate": 0.07046524356869184,
+        "cost_per_1000_days": 99.02572523262178
+      },
+      "no_delta": {
+        "missed": 197,
+        "false_closures": 1089,
+        "caught": 152,
+        "missed_rate": 0.5644699140401146,
+        "closure_rate": 0.013585112205801862,
+        "cost_per_1000_days": 119.74822112753148
+      },
+      "symmetric_0p5": {
+        "missed": 341,
+        "false_closures": 23,
+        "caught": 8,
+        "missed_rate": 0.9770773638968482,
+        "closure_rate": 0.00033935413245758076,
+        "cost_per_1000_days": 186.89655172413794
+      },
+      "rain_rule_25mm": {
+        "missed": 230,
+        "false_closures": 1357,
+        "caught": 119,
+        "missed_rate": 0.6590257879656161,
+        "closure_rate": 0.016157635467980297,
+        "cost_per_1000_days": 140.74438970990695
+      },
+      "always_open": {
+        "missed": 349,
+        "false_closures": 0,
+        "caught": 0,
+        "missed_rate": 1.0,
+        "closure_rate": 0.0,
+        "cost_per_1000_days": 191.02353585112206
+      }
+    }
+  ],
+  "policy_frontier": [
+    {
+      "cost_ratio": 5,
+      "threshold": 0.1667,
+      "missed": 629,
+      "false_closures": 433,
+      "caught": 106,
+      "missed_rate": 0.85578231292517,
+      "closure_rate": 0.002951774898412942,
+      "cost_per_1000_days": 19.594527989835818
+    },
+    {
+      "cost_ratio": 10,
+      "threshold": 0.0909,
+      "missed": 528,
+      "false_closures": 904,
+      "caught": 207,
+      "missed_rate": 0.7183673469387755,
+      "closure_rate": 0.006084270708973614,
+      "cost_per_1000_days": 33.866003658229374
+    },
+    {
+      "cost_ratio": 20,
+      "threshold": 0.0476,
+      "missed": 422,
+      "false_closures": 1994,
+      "caught": 313,
+      "missed_rate": 0.5741496598639456,
+      "closure_rate": 0.012634034676509568,
+      "cost_per_1000_days": 57.14066658634626
+    },
+    {
+      "cost_ratio": 50,
+      "threshold": 0.0196,
+      "missed": 272,
+      "false_closures": 5159,
+      "caught": 463,
+      "missed_rate": 0.37006802721088433,
+      "closure_rate": 0.03078827176044074,
+      "cost_per_1000_days": 102.73162396906935
+    }
+  ],
+  "temporal_holdout_2019plus": {
+    "n": 60968,
+    "danger_rate": 0.0043,
+    "wadishield": {
+      "auc": 0.9448,
+      "ap": 0.1252,
+      "brier": 0.00398
+    }
+  }
+}
