@@ -59,3 +59,14 @@ Negative/NaN/inf rain, short ET0, aridity 5, day-of-year 999 and NaN
 probability were all silently accepted by 0.1.0 (NaN probability decided
 OPEN). All bars tripped. Fix and rerun:
 `scripts/history_contract_benchmark.py`, raw `docs/history-contract.json`.
+
+## Window/parsing/decision contract (0.3.0)
+25,608 stride-7 real basin-days, shipped model, 20:1. Blank-token
+compression (3 seeded interior blanks in 30 days, legacy parser
+reproduced): 173 tier flips (0.68%), 96 downgrades, 5.19% of 1,849
+alerts downgraded, mean |dp| 0.000364. Longer-than-21-day window legacy
+impact: 0 flips at 42/60/90 days, mean |dp| 1e-6, max 0.003286 — small,
+declared; after the fix window invariance is exact (max |dp| 0.0).
+Invalid probes (NaN/inf cost, blank token, string/bool series, NaN
+feature) all refused by name. Full output: docs/window-contract.json,
+rerun scripts/window_contract_benchmark.py.

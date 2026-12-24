@@ -1,0 +1,41 @@
+{
+  "sample": "stride-7 real basin-days, shipped model, 20:1 cost ratio; legacy 0.2.0 behaviours reproduced in-script",
+  "legacy_longer_window": {
+    "42_days": {
+      "judgements": 25608,
+      "tier_flips": 0,
+      "mean_abs_dp": 1e-06,
+      "max_abs_dp": 0.003286
+    },
+    "60_days": {
+      "judgements": 25608,
+      "tier_flips": 0,
+      "mean_abs_dp": 1e-06,
+      "max_abs_dp": 0.003286
+    },
+    "90_days": {
+      "judgements": 25608,
+      "tier_flips": 0,
+      "mean_abs_dp": 1e-06,
+      "max_abs_dp": 0.003286
+    }
+  },
+  "window_invariance_after_fix_max_abs_dp": 0.0,
+  "legacy_blank_token_compression": {
+    "judgements": 25608,
+    "tier_flips": 173,
+    "tier_flip_rate": 0.0068,
+    "dangerous_downgrades": 96,
+    "full_alerts": 1849,
+    "alert_downgraded_share": 0.0519,
+    "mean_abs_dp": 0.000364
+  },
+  "invalid_probes": {
+    "cost_ratio_nan": "refused: cost_missed_flood=nan must be a finite positive number",
+    "cost_ratio_inf": "refused: cost_missed_flood=inf must be a finite positive number",
+    "blank_token": "refused: rain has an empty value at position 3; a blank day is a missing day, not a day to delete (deleting it shifts every earlier day)",
+    "string_series": "refused: rain_mm must be a sequence of numbers, not a string",
+    "bool_rain": "refused: rain_mm[0]=True is not a number",
+    "nan_feature": "refused: feature rain_1d=nan is not finite"
+  }
+}
