@@ -11,6 +11,7 @@ the declared cost ratio. Monotone in p, O(1) at decision time,
 O(n log n) calibration. Ablations in docs/benchmarks.md remove each part.
 """
 from __future__ import annotations
+import math
 
 def bayes_threshold(cost_false_closure: float, cost_missed_flood: float) -> float:
     if cost_false_closure <= 0 or cost_missed_flood <= 0:
@@ -19,7 +20,11 @@ def bayes_threshold(cost_false_closure: float, cost_missed_flood: float) -> floa
 
 def decide(probability: float, delta: float, cost_false_closure: float = 1.0,
            cost_missed_flood: float = 20.0) -> dict:
-    bound = min(1.0, max(0.0, probability) + max(0.0, delta))
+    if not (math.isfinite(probability) and 0.0 <= probability <= 1.0):
+        raise ValueError(f"probability={probability!r} outside [0, 1]")
+    if not (math.isfinite(delta) and 0.0 <= delta <= 1.0):
+        raise ValueError(f"delta={delta!r} outside [0, 1]")
+    bound = min(1.0, probability + delta)
     thr = bayes_threshold(cost_false_closure, cost_missed_flood)
     # Tiered action: CLOSE on the point probability crossing the Bayes
     # threshold; WATCH when only the safety bound crosses it (ACC alert).
