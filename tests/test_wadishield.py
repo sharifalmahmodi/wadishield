@@ -114,3 +114,49 @@ def test_assess_declares_assumptions():
     assert r["et0_assumed"] is True
     r = assess([0]*21, [5]*21, 220, 250.0, 0.15)
     assert r["assumed_dry_days"] == 0 and r["et0_assumed"] is False
+
+def test_longer_history_window_invariant_and_declared():
+    # 0.3.0: training used exactly 21 days; extra supplied days are
+    # ignored and declared, never fed to WMI/dry-spell.
+    from wadishield.model import assess
+    base = [0]*14 + [8, 15, 22, 30, 18, 25, 40]
+    a = assess(base, [5]*21, 220, 250.0, 0.15)
+    b = assess([50]*39 + base, [5]*60, 220, 250.0, 0.15)
+    assert a["probability"] == b["probability"]
+    assert b["window_days"] == 21 and b["days_ignored"] == 39
+    assert a["days_ignored"] == 0
+
+def test_blank_token_refused_not_deleted():
+    from wadishield.cli import _floats, main
+    assert _raises(lambda: _floats("0,0,,35", "rain"))
+    assert main(["assess", "--rain", "0,0,,35"]) == 3
+    assert main(["assess", "--rain", ",".join(["0"]*20 + ["40"]),
+                 "--cost-ratio", "nan"]) == 3
+
+def test_decide_refuses_nonfinite_costs():
+    assert _raises(lambda: decide(0.9, 0.04, 1.0, float("nan")))
+    assert _raises(lambda: decide(0.9, 0.04, 1.0, float("inf")))
+    assert _raises(lambda: decide(True, 0.04))
+    assert _raises(lambda: calibrate_delta([0.5], [2], 0.1, 0.5))
+    assert _raises(lambda: calibrate_delta([0.5], [1], float("nan"), 0.5))
+
+def test_string_and_bool_series_refused():
+    assert _raises(lambda: build_features("0"*20 + "9", None, 220, 250, 0.15))
+    assert _raises(lambda: build_features([True]*21, None, 220, 250, 0.15))
+    assert _raises(lambda: build_features([0]*21, None, True, 250, 0.15))
+    f = build_features([0]*21, [5]*21, 220, 250.0, 0.15)
+    f["rain_1d"] = float("nan")
+    assert _raises(lambda: vector(f))
+
+def test_sheet_declares_assumptions():
+    res = {"probability": 0.4, "safety_bound": 0.45,
+           "features": {"rain_3d": 47.0}, "model_version": "0.3.0",
+           "trained_basins": 24, "assumed_dry_days": 14,
+           "et0_assumed": True, "days_ignored": 9}
+    dec = {"close": True, "tier": "CLOSE", "threshold": 0.0476,
+           "cost_ratio": 20.0}
+    html = render_sheet(res, dec, "Wadi")
+    assert "ASSUMED DRY" in html and "ET0 was assumed" in html
+    assert "older" in html
+    assert _raises(lambda: render_sheet(
+        {**res, "probability": float("nan")}, dec, "Wadi"))
