@@ -11,4 +11,5 @@ jobs:
         with: {python-version: "${{ matrix.python-version }}"}
       - run: pip install . pytest
       - run: python -m pytest tests -q
-      - run: wadishield assess --rain 0,0,0,2,8,20,35 --area-km2 250 --aridity 0.15
+      - run: wadishield assess --rain 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,20,35,28,40 --area-km2 250 --aridity 0.15
+      - run: "! wadishield assess --rain 0,0,0,2,8,20,35 --area-km2 250 --aridity 0.15"
