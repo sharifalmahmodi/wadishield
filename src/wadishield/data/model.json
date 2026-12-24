@@ -1,5 +1,5 @@
 {
- "version": "0.2.0",
+ "version": "0.3.0",
  "trained_basins": 24,
  "init_log_odds": -1.3862943611198906,
  "stumps": [
