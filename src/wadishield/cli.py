@@ -3,7 +3,18 @@ import argparse, csv, json, sys
 from .model import assess, model
 from .policy import decide
 
-def _floats(s): return [float(x) for x in s.split(",") if x.strip() != ""]
+def _floats(s, name="series"):
+    if s.strip() == "":
+        return []
+    out = []
+    for i, x in enumerate(s.split(",")):
+        if x.strip() == "":
+            raise ValueError(
+                f"{name} has an empty value at position {i + 1}; a blank "
+                "day is a missing day, not a day to delete (deleting it "
+                "shifts every earlier day)")
+        out.append(float(x))
+    return out
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="wadishield",
@@ -34,8 +45,9 @@ def main(argv=None) -> int:
         print(f"{len(rows)} rows; columns: {', '.join(rows[0].keys()) if rows else '-'}")
         print("Full reproducible backtest: python scripts/train.py --evaluate (see docs/benchmarks.md)")
         return 0
-    rain = _floats(args.rain); et0 = _floats(args.et0) or None
     try:
+        rain = _floats(args.rain, "rain")
+        et0 = _floats(args.et0, "et0") or None
         res = assess(rain, et0, args.day_of_year, args.area_km2, args.aridity,
                      assume_dry_history=args.assume_dry_history)
         dec = decide(res["probability"], model()["acc"]["delta"], 1.0,
@@ -46,6 +58,8 @@ def main(argv=None) -> int:
            "safety_bound": round(res["safety_bound"], 4), "tier": dec["tier"], "close": dec["close"],
            "threshold": round(dec["threshold"], 4),
            "history_days": res["history_days"],
+           "window_days": res["window_days"],
+           "days_ignored": res["days_ignored"],
            "assumed_dry_days": res["assumed_dry_days"],
            "et0_assumed": res["et0_assumed"], "features": {k: round(v, 3) for k, v in res["features"].items()}}
     print(json.dumps(out, indent=2, ensure_ascii=False))

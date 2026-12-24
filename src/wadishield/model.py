@@ -34,5 +34,7 @@ def assess(rain_mm, et0_mm, day_of_year, area_km2, aridity,
     return {"probability": p, "safety_bound": bound, "features": feats,
             "model_version": m["version"], "trained_basins": m["trained_basins"],
             "history_days": len(rain_mm),
+            "window_days": HISTORY_DAYS,
+            "days_ignored": max(0, len(rain_mm) - HISTORY_DAYS),
             "assumed_dry_days": max(0, HISTORY_DAYS - len(rain_mm)),
             "et0_assumed": et0_mm is None}

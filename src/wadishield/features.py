@@ -17,8 +17,13 @@ class InputContractError(ValueError):
     """Input violates the documented contract; message names the field."""
 
 def _series(name, values, hi):
+    if isinstance(values, (str, bytes)):
+        raise InputContractError(
+            f"{name} must be a sequence of numbers, not a string")
     out = []
     for i, x in enumerate(values):
+        if isinstance(x, bool):
+            raise InputContractError(f"{name}[{i}]={x!r} is not a number")
         try: v = float(x)
         except (TypeError, ValueError):
             raise InputContractError(f"{name}[{i}]={x!r} is not a number")
@@ -55,8 +60,13 @@ def validate_inputs(rain_mm, et0_mm, day_of_year, area_km2, aridity,
             raise InputContractError(
                 f"et0_mm has {len(e)} days but rain_mm has {len(r)}; "
                 "series must align day for day (oldest..newest)")
-    if not (isinstance(day_of_year, int) and 1 <= day_of_year <= 366):
+    if not (isinstance(day_of_year, int)
+            and not isinstance(day_of_year, bool)
+            and 1 <= day_of_year <= 366):
         raise InputContractError(f"day_of_year={day_of_year!r} outside 1..366")
+    for _name, _val in (("area_km2", area_km2), ("aridity", aridity)):
+        if isinstance(_val, bool) or not isinstance(_val, (int, float)):
+            raise InputContractError(f"{_name}={_val!r} is not a number")
     if not (math.isfinite(area_km2) and 0.0 < area_km2 <= 1e7):
         raise InputContractError(f"area_km2={area_km2!r} outside (0, 1e7]")
     if not (math.isfinite(aridity) and 0.0 < aridity <= 1.0):
@@ -73,6 +83,10 @@ def build_features(rain_mm, et0_mm, day_of_year: int, area_km2: float,
     r, e = validate_inputs(rain_mm, et0_mm, day_of_year, area_km2, aridity,
                            assume_dry_history)
     while len(r) < HISTORY_DAYS: r.insert(0, 0.0); e.insert(0, 4.0)
+    # 0.3.0 window contract: training always used exactly HISTORY_DAYS.
+    # Extra supplied days are ignored (declared by assess()), never fed to
+    # WMI/dry-spell as out-of-distribution antecedent history.
+    r, e = r[-HISTORY_DAYS:], e[-HISTORY_DAYS:]
     wmi = wadi_memory_index(r[:-1], e[:-1])
     q_fixed = scs_runoff_fixed(r[-1])
     q_mod = scs_runoff_modified(r[-1], wmi)
@@ -98,4 +112,13 @@ def build_features(rain_mm, et0_mm, day_of_year: int, area_km2: float,
     }
 
 def vector(feats: dict) -> list:
-    return [float(feats[k]) for k in FEATURE_NAMES]
+    out = []
+    for k in FEATURE_NAMES:
+        if k not in feats:
+            raise InputContractError(f"feature {k!r} is missing")
+        v = feats[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                or not math.isfinite(v):
+            raise InputContractError(f"feature {k}={v!r} is not finite")
+        out.append(float(v))
+    return out

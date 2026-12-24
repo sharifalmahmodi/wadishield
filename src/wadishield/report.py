@@ -1,6 +1,6 @@
 """English + Arabic RTL crossing sheets. Deterministic, offline, no external assets."""
 from __future__ import annotations
-import hashlib, html, json
+import hashlib, html, json, math
 
 def audit_hash(payload: dict) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
@@ -10,8 +10,31 @@ def render_sheet(result: dict, decision: dict, place: str = "Wadi crossing") -> 
     verdicts = {"CLOSE": ("CLOSE THE CROSSING", "أغلقوا المعبر", "#b3261e"),
                 "WATCH": ("WATCH — PREPARE TO CLOSE", "حذر — استعدوا للإغلاق", "#b26a00"),
                 "OPEN": ("CROSSING OPEN", "المعبر مفتوح", "#137333")}
+    if tier not in verdicts:
+        raise ValueError(f"tier={tier!r} must be CLOSE, WATCH or OPEN")
     verdict_en, verdict_ar, color = verdicts[tier]
     p, b = result["probability"], result["safety_bound"]
+    for _n, _v in (("probability", p), ("safety_bound", b),
+                   ("threshold", decision["threshold"]),
+                   ("cost_ratio", decision["cost_ratio"])):
+        if isinstance(_v, bool) or not isinstance(_v, (int, float)) \
+                or not math.isfinite(_v):
+            raise ValueError(f"{_n}={_v!r} is not finite")
+    if not 0.0 <= p <= 1.0 or not 0.0 <= b <= 1.0:
+        raise ValueError("probability/safety_bound outside [0, 1]")
+    _notes = []
+    if result.get("assumed_dry_days"):
+        _notes.append(f"{result['assumed_dry_days']} antecedent day(s) were "
+                      "ASSUMED DRY, not observed — treat this sheet as "
+                      "weaker evidence. / أيام سابقة افتُرضت جافة ولم تُرصد.")
+    if result.get("et0_assumed"):
+        _notes.append("ET0 was assumed (4 mm/day), not supplied.")
+    if result.get("days_ignored"):
+        _notes.append(f"{result['days_ignored']} supplied day(s) older "
+                      "than the 21-day model window were ignored.")
+    _notes_html = "".join(
+        f'<p class="muted"><b>Assumption:</b> {html.escape(n)}</p>'
+        for n in _notes)
     f = result["features"]
     rows = "".join(f"<tr><td>{html.escape(k)}</td><td>{v:.3f}</td></tr>" for k, v in f.items())
     h = audit_hash({"p": round(p, 6), "place": place, "tier": tier})
@@ -28,7 +51,7 @@ td{{border-bottom:1px solid #ddd;padding:.35rem}} .muted{{color:#555;font-size:.
 <b>{decision['threshold']:.1%}</b></p>
 <p class="muted">Screening aid only — not an official warning. Local observation and official
 warnings override this sheet. Never cross flowing water. Audit hash {h}.</p>
-<h2>Inputs that drove this decision</h2><table>{rows}</table>
+{_notes_html}<h2>Inputs that drove this decision</h2><table>{rows}</table>
 <p class="muted">Model {html.escape(str(result['model_version']))}, trained on
 {result['trained_basins']} real arid-basin gauges (leave-one-basin-out evaluated).</p>
 </body></html>"""
