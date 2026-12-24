@@ -35,12 +35,33 @@ yesterday. Full tables, ablations, policy frontier and error analysis:
 ## Quick start
 ```bash
 pip install git+https://github.com/sharifalmahmodi/wadishield
-wadishield assess --rain 0,0,2,6,14,22,35 --area-km2 250 --aridity 0.15 \
+wadishield assess --rain 0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,6,14,22,35,28,40 \
+  --area-km2 250 --aridity 0.15 \
   --place "Wadi crossing" --html sheet.html   # Arabic/English crossing sheet
 ```
-Rain = daily mm oldest..newest, last value = today (observed or forecast).
+Rain = daily mm oldest..newest, last value = today (observed or forecast),
+**21 days minimum** — antecedent wetness is a core input, and missing days
+are not dry days (see 0.2.0 below).
 `--fail-on-close` exits 2 on CLOSE for automation/CI. Zero runtime
 dependencies; works offline on any laptop.
+
+## 0.2.0 — missing history is not dry history
+0.1.0 silently padded a short rain series with zeros: the documented
+7-value example fabricated 14 dry antecedent days. Measured on 36,527 real
+basin-days with the shipped model, giving only the last 7 days flipped
+**1.91% of decisions — every flip a downgrade — and downgraded 25.4% of
+WATCH/CLOSE alerts** (14 days: 0.93%/12.4%; 3 days: 3.22%/42.8%). 0.2.0
+refuses fewer than 21 days unless `--assume-dry-history` explicitly declares
+the unobserved days dry, and the assumption is printed in the output
+(`assumed_dry_days`, `et0_assumed`). Negative/NaN/inf rain, misaligned ET0,
+and out-of-range area/aridity/day-of-year are refused with the field named
+(CLI exit 3); `decide()` refuses NaN/out-of-range probabilities. Full-21-day
+predictions are unchanged; the misnamed `rain_30d` feature (a 21-day sum)
+is renamed `rain_21d`. Evidence: [docs/history-contract.json](docs/history-contract.json),
+rerun with `scripts/history_contract_benchmark.py`.
+
+![History contract](docs/screenshots/04-history-contract.png)
+*Rendering of real benchmark output (docs/history-contract.json).*
 
 ## How it works
 - **Modified known algorithm:** SCS Curve Number runoff with CN driven by a
