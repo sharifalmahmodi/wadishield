@@ -1,7 +1,8 @@
 import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from wadishield.hydrology import scs_runoff_fixed, scs_runoff_modified, wadi_memory_index
-from wadishield.features import build_features, FEATURE_NAMES, vector
+from wadishield.features import (build_features, FEATURE_NAMES, vector,
+    InputContractError)
 from wadishield.policy import bayes_threshold, decide, calibrate_delta
 from wadishield.report import render_sheet, audit_hash
 
@@ -29,7 +30,7 @@ def test_wmi_evaporation_shortens_memory():
     assert cool > hot
 
 def test_features_complete_and_finite():
-    f = build_features([0,0,5,12,30], [5]*5, 220, 250.0, 0.15)
+    f = build_features([0]*16+[0,0,5,12,30], [5]*21, 220, 250.0, 0.15)
     assert set(f) == set(FEATURE_NAMES)
     assert all(math.isfinite(v) for v in vector(f))
     assert f["rain_3d"] == 47.0
@@ -75,3 +76,41 @@ def test_model_artifact_if_present():
     storm = assess([0]*14 + [8, 15, 22, 30, 18, 25, 40], [5]*21, 220, 250.0, 0.15)
     assert 0 <= dry["probability"] < storm["probability"] <= 1
     assert storm["safety_bound"] >= storm["probability"]
+
+
+def _raises(fn):
+    try:
+        fn()
+    except (InputContractError, ValueError):
+        return True
+    return False
+
+def test_short_history_refused_not_assumed_dry():
+    # 0.1.0 silently padded missing antecedent days as dry; measured cost
+    # in docs/history-contract.json (25.4% of alerts downgraded at 7 days).
+    assert _raises(lambda: build_features([0]*6+[35], None, 220, 250.0, 0.15))
+    f = build_features([0]*6+[35], None, 220, 250.0, 0.15,
+                       assume_dry_history=True)
+    assert f["rain_21d"] == 35.0 and f["dry_spell_days"] == 20.0
+
+def test_invalid_values_refused_with_field_named():
+    base = ([0]*21, [5]*21, 220, 250.0, 0.15)
+    assert _raises(lambda: build_features([0]*20+[-1], *base[1:]))
+    assert _raises(lambda: build_features([0]*20+[float("nan")], *base[1:]))
+    assert _raises(lambda: build_features([0]*20+[float("inf")], *base[1:]))
+    assert _raises(lambda: build_features(base[0], [5]*3, *base[2:]))
+    assert _raises(lambda: build_features(base[0], base[1], 220, 0.0, 0.15))
+    assert _raises(lambda: build_features(base[0], base[1], 220, 250.0, 5.0))
+    assert _raises(lambda: build_features(base[0], base[1], 999, 250.0, 0.15))
+
+def test_decide_refuses_nan_probability():
+    assert _raises(lambda: decide(float("nan"), delta=0.04))
+    assert _raises(lambda: decide(1.5, delta=0.04))
+
+def test_assess_declares_assumptions():
+    from wadishield.model import assess
+    r = assess([0]*6+[35], None, 220, 250.0, 0.15, assume_dry_history=True)
+    assert r["history_days"] == 7 and r["assumed_dry_days"] == 14
+    assert r["et0_assumed"] is True
+    r = assess([0]*21, [5]*21, 220, 250.0, 0.15)
+    assert r["assumed_dry_days"] == 0 and r["et0_assumed"] is False
