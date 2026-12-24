@@ -224,7 +224,7 @@ def main():
     if args.export_model:
         fsi = subsample_idx(y, seed=7); full = StumpBoost(n_iter=300).fit(X[fsi], y[fsi]); a, b = fit_platt(full.raw(X), y)
         delta = calibrate_delta(oof, y, alpha=0.20, threshold=thr)
-        art = dict(version="0.1.0", trained_basins=len(basins), init_log_odds=full.init_,
+        art = dict(version="0.2.0", trained_basins=len(basins), init_log_odds=full.init_,
                    stumps=full.stumps_, platt=dict(a=a,b=b),
                    acc=dict(delta=delta, alpha=0.20, cost_ratio=20),
                    danger_definition="flash surge today: mean discharge exceeds basin 98th-percentile danger level (2005-2015) and at least doubles vs yesterday, given rain through today",
