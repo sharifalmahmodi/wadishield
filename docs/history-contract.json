@@ -1,0 +1,53 @@
+{
+  "sample": "stride-5 basin-days, shipped model, 20:1 cost ratio",
+  "truncated_history": {
+    "14_days": {
+      "judgements": 36527,
+      "tier_flip_rate": 0.0093,
+      "dangerous_downgrade_rate": 0.0093,
+      "upgrade_rate": 0.0,
+      "mean_abs_dp": 0.0005,
+      "full_alerts": 2748,
+      "alert_downgraded_share": 0.1237,
+      "wet_antecedent_days": 8297,
+      "wet_flip_rate": 0.028,
+      "wet_downgrade_rate": 0.028
+    },
+    "7_days": {
+      "judgements": 36527,
+      "tier_flip_rate": 0.0191,
+      "dangerous_downgrade_rate": 0.0191,
+      "upgrade_rate": 0.0,
+      "mean_abs_dp": 0.0011,
+      "full_alerts": 2748,
+      "alert_downgraded_share": 0.2544,
+      "wet_antecedent_days": 8297,
+      "wet_flip_rate": 0.0572,
+      "wet_downgrade_rate": 0.0572
+    },
+    "3_days": {
+      "judgements": 36527,
+      "tier_flip_rate": 0.0322,
+      "dangerous_downgrade_rate": 0.0322,
+      "upgrade_rate": 0.0,
+      "mean_abs_dp": 0.0018,
+      "full_alerts": 2748,
+      "alert_downgraded_share": 0.4276,
+      "wet_antecedent_days": 8297,
+      "wet_flip_rate": 0.0752,
+      "wet_downgrade_rate": 0.0752
+    }
+  },
+  "invalid_probes": {
+    "negative_rain": "refused: rain_mm[20]=-30.0 outside physical range [0, 2000] mm/day",
+    "nan_rain": "refused: rain_mm[20]=nan outside physical range [0, 2000] mm/day",
+    "inf_rain": "refused: rain_mm[20]=inf outside physical range [0, 2000] mm/day",
+    "short_et0": "refused: et0_mm has 3 days but rain_mm has 21; series must align day for day (oldest..newest)",
+    "short_history": "refused: rain_mm has 7 days; the model needs 21 days of antecedent history (missing days are not dry days). Supply the full series or pass assume_dry_history=True / --assume-dry-history to declare the unobserved days dry.",
+    "area_zero": "refused: area_km2=0 outside (0, 1e7]",
+    "aridity_5": "refused: aridity=5.0 outside (0, 1] (mean precip / PET; training basins 0.062-0.406)",
+    "doy_999": "refused: day_of_year=999 outside 1..366",
+    "decide_nan": "refused: probability=nan outside [0, 1]",
+    "decide_p_gt_1": "refused: probability=1.5 outside [0, 1]"
+  }
+}

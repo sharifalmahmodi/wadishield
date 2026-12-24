@@ -47,3 +47,15 @@ forecasting and inundation mapping with far more infrastructure; they are
 not rerun here because inputs/outputs differ (no like-for-like crossing
 decision). The like-for-like comparisons are the baselines above on
 identical rows. Claim is the combination gap in prior-art-and-market.md.
+
+## History contract (0.2.0)
+Pre-registered bars before measuring: 7-day truncation tier flips >=1%, or
+dangerous downgrades >=0.5%, or mean |dp| >=0.01, or any invalid probe
+silently accepted. Measured (36,527 stride-5 real basin-days, shipped
+model, 20:1): 14 days given flips 0.93% / alerts downgraded 12.4%;
+7 days 1.91% / 25.4%; 3 days 3.22% / 42.8% — every flip a downgrade,
+upgrade rate 0.0; wet-antecedent days flip up to 7.52% at 3 days.
+Negative/NaN/inf rain, short ET0, aridity 5, day-of-year 999 and NaN
+probability were all silently accepted by 0.1.0 (NaN probability decided
+OPEN). All bars tripped. Fix and rerun:
+`scripts/history_contract_benchmark.py`, raw `docs/history-contract.json`.
