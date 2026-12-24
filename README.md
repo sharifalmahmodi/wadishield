@@ -63,6 +63,30 @@ rerun with `scripts/history_contract_benchmark.py`.
 ![History contract](docs/screenshots/04-history-contract.png)
 *Rendering of real benchmark output (docs/history-contract.json).*
 
+## 0.3.0 — a blank day is not a deleted day; the window is 21 days
+
+Three silent-input defects, measured on 25,608 real basin-days with the
+shipped model (legacy 0.2.0 behaviour reproduced in the benchmark script).
+(1) The CLI parser **deleted empty comma tokens**: a 30-day series with 3
+blank (missing) days was compressed, shifting every earlier day — **173
+tier flips (0.68%), 96 dangerous downgrades, 5.19% of WATCH/CLOSE alerts
+downgraded**. 0.3.0 refuses a blank token by position (exit 3). (2) Training
+always used exactly 21 days, but longer supplied series fed all antecedent
+days to WMI/dry-spell; measured impact was small (0 flips, max |dp| 0.0033
+at 42/60/90 days — printed, not inflated), and 0.3.0 now uses exactly the
+last 21 days and declares `window_days`/`days_ignored`, so the same last
+21 days always give the identical probability. (3) `--cost-ratio nan`
+silently produced threshold NaN and tier OPEN even at p=0.9 (automation
+gate never trips); non-finite/non-positive costs, string/bool series and
+NaN features are now refused by name. The Arabic/English sheet now prints
+its assumptions (assumed-dry days, assumed ET0, ignored older days) instead
+of showing a bare verdict. Clean 21-day predictions are unchanged.
+Evidence: [docs/window-contract.json](docs/window-contract.json), rerun
+with `scripts/window_contract_benchmark.py`.
+
+![Window contract](docs/screenshots/05-window-contract.png)
+*Rendering of real benchmark output (docs/window-contract.json).*
+
 ## How it works
 - **Modified known algorithm:** SCS Curve Number runoff with CN driven by a
   Wadi Memory Index (evaporation-decayed antecedent rain) — dry beds absorb,

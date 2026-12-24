@@ -1,4 +1,13 @@
 # Changelog
+## 0.3.0 — 2026-12-25
+Window/parsing/decision contract: blank CLI tokens refused instead of
+deleted (measured: 3 blanks in 30 days flipped 0.68% of tiers and
+downgraded 5.19% of alerts on 25,608 real basin-days); series longer than
+21 days use exactly the last 21 (training window) with `days_ignored`
+declared (legacy impact small: 0 flips, max |dp| 0.0033, printed);
+non-finite costs (NaN cost ratio silently forced OPEN), string/bool
+series and NaN features refused by name; crossing sheet prints its
+assumptions. Clean 21-day predictions unchanged.
 ## 0.2.0 — 2026-12-24
 Input contract: rain series shorter than the 21-day training window are
 refused instead of silently zero-padded as dry (measured: 7-day input
