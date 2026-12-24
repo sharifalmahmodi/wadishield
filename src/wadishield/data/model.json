@@ -1,5 +1,5 @@
 {
- "version": "0.1.0",
+ "version": "0.2.0",
  "trained_basins": 24,
  "init_log_odds": -1.3862943611198906,
  "stumps": [
@@ -2133,7 +2133,7 @@
   "dry_spell_days",
   "rain_2d",
   "rain_5d",
-  "rain_30d",
+  "rain_21d",
   "intensity_share",
   "rain_3d_per_sqrt_area",
   "wmi_x_season"
