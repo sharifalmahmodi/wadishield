@@ -160,3 +160,56 @@ def test_sheet_declares_assumptions():
     assert "older" in html
     assert _raises(lambda: render_sheet(
         {**res, "probability": float("nan")}, dec, "Wadi"))
+
+# --- 0.4.0 artifact & sheet integrity contract ---
+import pytest
+import copy as _copy
+from wadishield.model import (validate_model, artifact_checksum,
+                              ModelContractError, model as _model)
+
+def _base():
+    m = _copy.deepcopy(_model()); m.pop("sha256", None); return m
+
+def test_shipped_artifact_valid_and_checksummed():
+    m = _model(); assert m["sha256"] == artifact_checksum(m)
+
+def test_feature_order_drift_refused():
+    m = _base(); m["features"][0], m["features"][1] = \
+        m["features"][1], m["features"][0]
+    with pytest.raises(ModelContractError, match="features"):
+        validate_model(m)
+
+def test_inverted_platt_refused():
+    m = _base(); m["platt"]["a"] = -m["platt"]["a"]
+    with pytest.raises(ModelContractError, match="platt.a"):
+        validate_model(m)
+
+def test_nan_stump_and_bad_index_refused():
+    m = _base(); m["stumps"][0]["threshold"] = float("nan")
+    with pytest.raises(ModelContractError, match="threshold"):
+        validate_model(m)
+    m = _base(); m["stumps"][0]["feature"] = 99
+    with pytest.raises(ModelContractError, match="feature"):
+        validate_model(m)
+
+def test_checksum_catches_plausible_edit():
+    m = _base(); m["sha256"] = artifact_checksum(m)
+    m["acc"]["delta"] = 0.0  # schema-valid, checksum-stale
+    with pytest.raises(ModelContractError, match="checksum"):
+        validate_model(m)
+
+def test_sheet_dated_and_hash_binds_inputs():
+    from wadishield.model import assess
+    from wadishield.policy import decide
+    from wadishield.report import render_sheet
+    rain = [0]*14 + [4, 8, 12, 6, 10, 18, 35]
+    res = assess(rain, None, 200, 250.0, 0.15)
+    dec = decide(res["probability"], _model()["acc"]["delta"])
+    html = render_sheet(res, dec, "Wadi X", issued_at="2026-12-25 15:30 UTC")
+    assert "2026-12-25 15:30 UTC" in html and "valid only" in html
+    res2 = dict(res, features=dict(res["features"], rain_1d=99.0))
+    html2 = render_sheet(res2, dec, "Wadi X", issued_at="2026-12-25 15:30 UTC")
+    import re
+    h1 = re.search(r"Audit hash ([0-9a-f]+)", html).group(1)
+    h2 = re.search(r"Audit hash ([0-9a-f]+)", html2).group(1)
+    assert h1 != h2
