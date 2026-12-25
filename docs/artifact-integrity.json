@@ -1,0 +1,170 @@
+{
+  "example": {
+    "rain_last7": [
+      12,
+      6,
+      10,
+      18,
+      25,
+      30,
+      35
+    ],
+    "probability": 0.4647,
+    "tier": "CLOSE",
+    "delta": 0.04046490667773403
+  },
+  "grid_size": 26,
+  "legacy_silently_scored": 23,
+  "fixed_refused_by_name_schema_only": 21,
+  "fixed_refused_with_shipped_checksum": 25,
+  "schema_valid_but_wrong_residual": [
+    "platt_b_shifted_-3",
+    "acc_delta_zeroed",
+    "init_log_odds_-20",
+    "stumps_truncated_half",
+    "stump_left_right_swapped"
+  ],
+  "worst_silent_probability_drop": 0.4647,
+  "tier_drops_to_open": [
+    "platt_a_negated",
+    "init_log_odds_-20",
+    "stump_lr_negative",
+    "stump_lr_zero_all",
+    "stumps_empty",
+    "stump_left_right_swapped"
+  ],
+  "checksum_tamper_refused": "refused: sha256 checksum mismatch: artifact content does not match its recorded checksum (corrupted or edited after export)",
+  "legacy_audit_hash_same_for_different_inputs": true,
+  "rows": [
+    {
+      "mutation": "features_permuted",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: features list does not match FEATURE_NAMES order; stump feature indices would silently address the wrong inputs"
+    },
+    {
+      "mutation": "features_truncated",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: features list does not match FEATURE_NAMES order; stump feature indices would silently address the wrong inputs"
+    },
+    {
+      "mutation": "platt_a_negated",
+      "legacy": "scored p=0.0003 tier=OPEN",
+      "fixed": "refused: platt.a=-1.0589506667211763 must be > 0 (a non-positive slope inverts the danger ranking)"
+    },
+    {
+      "mutation": "platt_a_zero",
+      "legacy": "scored p=0.0159 tier=WATCH",
+      "fixed": "refused: platt.a=0.0 must be > 0 (a non-positive slope inverts the danger ranking)"
+    },
+    {
+      "mutation": "platt_b_shifted_-3",
+      "legacy": "scored p=0.0414 tier=WATCH",
+      "fixed": "ACCEPTED"
+    },
+    {
+      "mutation": "acc_delta_zeroed",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "ACCEPTED"
+    },
+    {
+      "mutation": "acc_delta_2",
+      "legacy": "scored p=0.4647 tier=?",
+      "fixed": "refused: acc.delta=2.0 outside [0, 1]"
+    },
+    {
+      "mutation": "acc_missing",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: artifact is missing 'acc'"
+    },
+    {
+      "mutation": "init_log_odds_-20",
+      "legacy": "scored p=0.0000 tier=OPEN",
+      "fixed": "ACCEPTED"
+    },
+    {
+      "mutation": "init_nan",
+      "legacy": "scored p=1.0000 tier=CLOSE",
+      "fixed": "refused: init_log_odds=nan is not a finite number"
+    },
+    {
+      "mutation": "stump_threshold_nan",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: stumps[0].threshold=nan is not a finite number"
+    },
+    {
+      "mutation": "stump_feature_99",
+      "legacy": "unnamed crash IndexError: list index out of range",
+      "fixed": "refused: stumps[0].feature=99 outside 0..21"
+    },
+    {
+      "mutation": "stump_feature_negative",
+      "legacy": "scored p=0.4130 tier=CLOSE",
+      "fixed": "refused: stumps[0].feature=-1 outside 0..21"
+    },
+    {
+      "mutation": "stump_lr_negative",
+      "legacy": "scored p=0.0000 tier=OPEN",
+      "fixed": "refused: stumps[0].lr=-0.06 must be > 0"
+    },
+    {
+      "mutation": "stump_lr_zero_all",
+      "legacy": "scored p=0.0037 tier=OPEN",
+      "fixed": "refused: stumps[0].lr=0.0 must be > 0"
+    },
+    {
+      "mutation": "stumps_empty",
+      "legacy": "scored p=0.0037 tier=OPEN",
+      "fixed": "refused: stumps must be a non-empty list"
+    },
+    {
+      "mutation": "stumps_truncated_half",
+      "legacy": "scored p=0.2257 tier=CLOSE",
+      "fixed": "ACCEPTED"
+    },
+    {
+      "mutation": "stump_left_right_swapped",
+      "legacy": "scored p=0.0000 tier=OPEN",
+      "fixed": "ACCEPTED"
+    },
+    {
+      "mutation": "version_missing",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: artifact is missing 'version'"
+    },
+    {
+      "mutation": "trained_basins_0",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: trained_basins=0 must be a positive integer"
+    },
+    {
+      "mutation": "danger_definition_empty",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: danger_definition must be a non-empty string"
+    },
+    {
+      "mutation": "platt_missing",
+      "legacy": "unnamed crash KeyError: 'platt'",
+      "fixed": "refused: artifact is missing 'platt'"
+    },
+    {
+      "mutation": "extra_unknown_key",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: unknown artifact key(s): ['backdoor']"
+    },
+    {
+      "mutation": "checksum_tampered_value",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: sha256 checksum mismatch: artifact content does not match its recorded checksum (corrupted or edited after export)"
+    },
+    {
+      "mutation": "stump_threshold_string",
+      "legacy": "unnamed crash TypeError: '<=' not supported between instances of 'float' and 'str'",
+      "fixed": "refused: stumps[0].threshold='2.3' is not a finite number"
+    },
+    {
+      "mutation": "acc_alpha_5",
+      "legacy": "scored p=0.4647 tier=CLOSE",
+      "fixed": "refused: acc.alpha=5.0 outside [0, 1]"
+    }
+  ]
+}
