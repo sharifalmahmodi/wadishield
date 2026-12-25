@@ -2137,5 +2137,6 @@
   "intensity_share",
   "rain_3d_per_sqrt_area",
   "wmi_x_season"
- ]
+ ],
+ "sha256": "c2f45e595424a905684f8614e90f944567c0c3f71226ec8a0718a709a140db95"
 }
