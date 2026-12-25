@@ -1,4 +1,16 @@
 # Changelog
+## 0.4.0 — 2026-12-25
+Artifact & sheet integrity contract: model.json validated on load (schema,
+exact feature order vs FEATURE_NAMES, finite parameters, positive Platt
+slope/learning rates, ACC delta in [0, 1], no unknown keys) with sha256
+checksum over the canonical artifact verified; refusals named
+(ModelContractError). Measured: 23/26 one-field mutations silently scored
+under 0.3.0, 6 dropped a CLOSE example (p=0.4647) to OPEN; schema refuses
+21/26, shipped checksum catches the schema-valid-but-wrong remainder.
+Crossing sheet dated (valid only for the assessed day) and audit hash binds
+the full decision record. Clean probabilities and headline metrics unchanged
+(declared, not re-run). Preregistered bar B3 (schema alone refuses 26/26)
+did not trip as written — recorded in docs/artifact-integrity.json.
 ## 0.3.0 — 2026-12-25
 Window/parsing/decision contract: blank CLI tokens refused instead of
 deleted (measured: 3 blanks in 30 days flipped 0.68% of tiers and

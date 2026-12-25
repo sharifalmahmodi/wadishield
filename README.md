@@ -87,6 +87,31 @@ with `scripts/window_contract_benchmark.py`.
 ![Window contract](docs/screenshots/05-window-contract.png)
 *Rendering of real benchmark output (docs/window-contract.json).*
 
+## 0.4.0 — a corrupted model file is not a model
+
+The shipped `model.json` was loaded with **no validation**: its `features`
+list was never compared with the runtime feature order, and no checksum
+bound the artifact. Measured on a 26-case one-field mutation grid scored on
+a wet CLOSE example (p=0.4647; legacy 0.3.0 load reproduced in the benchmark
+script): **23/26 mutations were silently scored** and **6 dropped the tier
+from CLOSE to OPEN** (negated Platt slope, negative/zero learning rates,
+empty stumps, swapped left/right, shifted intercept). 0.4.0 validates the
+artifact on load — schema, exact feature order, finite parameters, positive
+Platt slope and learning rates, ACC delta in [0, 1], no unknown keys — and
+verifies a `sha256` checksum over the canonical artifact, refusing by field
+name (`ModelContractError`). Schema alone refuses 21/26; the remaining 5 are
+schema-valid but wrong values, which the shipped checksum catches (25/26 in
+the grid, the 26th being the tampered-checksum case itself). The crossing
+sheet is now dated ("valid only for the assessed day") and its audit hash
+binds the full decision record — inputs, assumptions, model version — not
+only {probability, place, tier}. Clean probabilities are unchanged
+(0.4647 before/after); headline LOBO metrics unchanged, declared not re-run.
+Evidence: [docs/artifact-integrity.json](docs/artifact-integrity.json),
+rerun with `scripts/artifact_integrity_benchmark.py`.
+
+![Artifact integrity](docs/screenshots/06-artifact-integrity.png)
+*Rendering of real benchmark output (docs/artifact-integrity.json).*
+
 ## How it works
 - **Modified known algorithm:** SCS Curve Number runoff with CN driven by a
   Wadi Memory Index (evaporation-decayed antecedent rain) — dry beds absorb,
