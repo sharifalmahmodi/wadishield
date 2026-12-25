@@ -1,11 +1,12 @@
 """English + Arabic RTL crossing sheets. Deterministic, offline, no external assets."""
 from __future__ import annotations
-import hashlib, html, json, math
+import datetime, hashlib, html, json, math
 
 def audit_hash(payload: dict) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
 
-def render_sheet(result: dict, decision: dict, place: str = "Wadi crossing") -> str:
+def render_sheet(result: dict, decision: dict, place: str = "Wadi crossing",
+                 issued_at: str | None = None) -> str:
     tier = decision.get("tier", "CLOSE" if decision["close"] else "OPEN")
     verdicts = {"CLOSE": ("CLOSE THE CROSSING", "أغلقوا المعبر", "#b3261e"),
                 "WATCH": ("WATCH — PREPARE TO CLOSE", "حذر — استعدوا للإغلاق", "#b26a00"),
@@ -37,7 +38,21 @@ def render_sheet(result: dict, decision: dict, place: str = "Wadi crossing") -> 
         for n in _notes)
     f = result["features"]
     rows = "".join(f"<tr><td>{html.escape(k)}</td><td>{v:.3f}</td></tr>" for k, v in f.items())
-    h = audit_hash({"p": round(p, 6), "place": place, "tier": tier})
+    if issued_at is None:
+        issued_at = datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%Y-%m-%d %H:%M UTC")
+    # 0.4.0: the audit hash binds the full decision record (inputs,
+    # assumptions, model), not only {p, place, tier}; the sheet is dated so
+    # a stale sheet cannot pass as today's.
+    h = audit_hash({"p": round(p, 6), "safety_bound": round(b, 6),
+                    "threshold": decision["threshold"],
+                    "cost_ratio": decision["cost_ratio"], "place": place,
+                    "tier": tier, "issued_at": issued_at,
+                    "model_version": result.get("model_version"),
+                    "assumed_dry_days": result.get("assumed_dry_days"),
+                    "et0_assumed": result.get("et0_assumed"),
+                    "days_ignored": result.get("days_ignored"),
+                    "features": {k: round(v, 6) for k, v in f.items()}})
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>WadiShield — {html.escape(place)}</title>
 <style>body{{font-family:system-ui,sans-serif;margin:2rem;color:#1a1a1a;max-width:760px}}
@@ -51,6 +66,9 @@ td{{border-bottom:1px solid #ddd;padding:.35rem}} .muted{{color:#555;font-size:.
 <b>{decision['threshold']:.1%}</b></p>
 <p class="muted">Screening aid only — not an official warning. Local observation and official
 warnings override this sheet. Never cross flowing water. Audit hash {h}.</p>
+<p class="muted">Issued {html.escape(issued_at)} — valid only for the assessed
+day; re-assess before reuse. / صدرت هذه الورقة في التاريخ أعلاه وتصلح ليوم
+التقييم فقط.</p>
 {_notes_html}<h2>Inputs that drove this decision</h2><table>{rows}</table>
 <p class="muted">Model {html.escape(str(result['model_version']))}, trained on
 {result['trained_basins']} real arid-basin gauges (leave-one-basin-out evaluated).</p>

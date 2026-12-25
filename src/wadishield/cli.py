@@ -39,7 +39,7 @@ def main(argv=None) -> int:
     sub.add_parser("info", help="model card summary")
     args = ap.parse_args(argv)
     if args.cmd == "info":
-        m = model(); print(json.dumps({k: m[k] for k in ("version","trained_basins","acc","danger_definition")}, indent=2)); return 0
+        m = model(); print(json.dumps({k: m[k] for k in ("version","trained_basins","acc","danger_definition","sha256")}, indent=2)); return 0
     if args.cmd == "backtest":
         rows = list(csv.DictReader(open(args.csv, encoding="utf-8")))
         print(f"{len(rows)} rows; columns: {', '.join(rows[0].keys()) if rows else '-'}")
